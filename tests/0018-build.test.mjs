@@ -268,6 +268,7 @@ describe("ADR-0018 build: manifests", () => {
     ".zcode-plugin/plugin.json",
     "copilot/plugin.json",
     "gemini-extension.json",
+    "hooks/aside.json", // RIG fork
     "hooks/claude-code.json",
     "hooks/codex.json",
     "hooks/copilot-cli.json",
@@ -723,6 +724,7 @@ describe("ADR-0019 build: host skills", () => {
     pi: "ctx_stats",
     opencode: "ctx_stats",
     omp: SHARED_STATS, // D-OMP-SKILLS-1: <plugin>/skills, bare ctx_stats
+    aside: "ctx_stats", // RIG fork: Aside lists MCP tools bare and reads <plugin>/skills
   };
 
   test("[D-N5-SKILL-1] the built package's ctx-stats skill names each host's real tool once, never a doubled prefix", () => {

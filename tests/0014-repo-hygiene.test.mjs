@@ -1268,7 +1268,7 @@ describe("ADR-0015 repo: README agent lines", () => {
 
   test("readme-agents: every host row says it has hooks, from its hookChannel in table.ts", () => {
     const rows = agentRows();
-    assert.equal(rows.length, 11); // omp is the 11th (ADR-0026 M8, D-OMP-DOCS-1)
+    assert.equal(rows.length, 12); // omp is the 11th (ADR-0026 M8, D-OMP-DOCS-1); aside is the RIG fork's 12th
     for (const r of rows) {
       const a = ADAPTERS.find((x) => x.id === r.id);
       assert.ok(a.hookChannel, `${r.id} has a hookChannel`);
@@ -1340,7 +1340,11 @@ describe("ADR-0015 repo: README agent lines", () => {
 
   test("readme-agents: a hand edit, a missing block or a table back in the README fails the check; --write is stable", () => {
     const lines = renderAgentLines();
-    const edited = README.replace(lines.codex, lines.codex.replace("Hooks ✓", "Hooks: no"));
+    // The generated agent line is identical across several hosts, so anchor the hand edit inside the codex block itself
+    // (the first bare line is the Aside block, which sorts first on this fork).
+    const codexAt = README.indexOf('id="install-codex">');
+    const codexLineAt = README.indexOf(lines.codex, codexAt);
+    const edited = README.slice(0, codexLineAt) + lines.codex.replace("Hooks ✓", "Hooks: no") + README.slice(codexLineAt + lines.codex.length);
     assert.notEqual(edited, README, "fixture edit did not apply");
     assert.ok(checkAgentLines(edited).some((p) => p.startsWith("codex:")), checkAgentLines(edited).join("\n"));
     const missing = README.replace('id="install-codex">', 'id="install-x">');

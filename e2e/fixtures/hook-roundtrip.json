@@ -161,5 +161,18 @@
       "sessionId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
       "cwd": "/tmp/project"
     }
+  },
+  "aside": {
+    "event": "PreToolUse",
+    "payload": {
+      "session_id": "22222222-2222-2222-2222-222222222222",
+      "transcript_path": "/tmp/transcript.jsonl",
+      "cwd": "/tmp/project",
+      "hook_event_name": "PreToolUse",
+      "tool_name": "bash",
+      "tool_input": {
+        "command": "true"
+      }
+    }
   }
 }

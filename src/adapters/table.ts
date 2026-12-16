@@ -14,6 +14,7 @@ import * as kiro from "./kiro.ts";
 import * as zcode from "./zcode.ts";
 import * as pi from "./pi.ts";
 import * as opencode from "./opencode.ts";
+import * as aside from "./aside.ts";
 
 const CLAUDE_EVENTS = { SessionStart: "SessionStart", UserPromptSubmit: "UserPromptSubmit", PreToolUse: "PreToolUse", PostToolUse: "PostToolUse" };
 const CLAUDE_TOOLS = { shell: ["Bash"], read: ["Read"], grep: ["Grep"], webfetch: ["WebFetch"], edit: ["Write", "Edit", "NotebookEdit"] };
@@ -122,6 +123,16 @@ export const ADAPTERS: readonly AdapterRow[] = Object.freeze([
     hookChannel: { kind: "in-process", path: "omp/index.js" }, skillChannel: { kind: "package", path: "skills" }, // D-OMP-SKILLS-1
     decode: pi.decodeOmp, encode: pi.encode, checkPermission: pi.checkPermission, // D-OMP-FIRE-1: agent omp in rows
   },
+  {
+    // RIG fork: Aside (aside-browser) is a stdio MCP host; its config lives in <home>/.aside/u/0/settings.json
+    // under mcp.servers, it lists tools bare, and read_file takes images and PDFs. No host hooks run.
+    id: "aside", installMode: "config-mcp", projectSource: "arg:--agent+cwd", toolNamePrefix: aside.TOOL_NAME_PREFIX,
+    nativeTools: { shell: ["bash"], read: ["read_file"], webfetch: ["webfetch"], edit: ["write_file", "edit_file"] }, execReadOnlyHint: false,
+    eventMap: CLAUDE_EVENTS,
+    compactDelivery: "none", compactSummary: "none", hookTimeoutMs: HOOK_TIMEOUT_MS, denyChannel: "hint-only",
+    hookChannel: { kind: "home-file", path: ".aside/u/0/hooks.json" }, skillChannel: { kind: "home-dir", path: ".aside/u/0/skills" },
+    decode: aside.decode, encode: aside.encode,
+  },
 ] satisfies Row[]);
 
 const BY_ID = new Map<AgentId, AdapterRow>(ADAPTERS.map((r) => [r.id, r]));
@@ -149,7 +160,7 @@ export function dumpRunsThenReplaces(row: AdapterRow): boolean {
 
 // DECISIONS-r11 (B): rows whose encode carries a UserPromptSubmit hint as additionalContext. Only these rows
 // get turn-boundary recall after a compaction; pi and opencode keep their one compact path (ADR-0001).
-const RECALL_ROWS: ReadonlySet<AgentId> = new Set<AgentId>(["claude-code", "codex", "gemini", "qwen", "copilot-cli", "vscode", "zcode", "kiro"]); // D-R33-KIRO-RECALL-1
+const RECALL_ROWS: ReadonlySet<AgentId> = new Set<AgentId>(["claude-code", "codex", "gemini", "qwen", "copilot-cli", "vscode", "zcode", "kiro", "aside"]); // D-R33-KIRO-RECALL-1; aside: Claude hint shape (RIG fork)
 
 export function hasRecall(row: AdapterRow): boolean {
   return RECALL_ROWS.has(row.id);

@@ -71,6 +71,7 @@ export function hookSample(id: AgentId, cwd: string, text: string): HookSample {
     case "qwen":
     case "vscode":
     case "kiro":
+    case "aside": // RIG fork: nested Claude-shape sample, matching adapters/aside.ts decode
     case "zcode":
       return { effect, payload: { hook_event_name: event, session_id: SAMPLE_SESSION, cwd, tool_name: tool, tool_input: command } };
   }

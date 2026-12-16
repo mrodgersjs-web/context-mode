@@ -32,6 +32,7 @@ function sourceOf(agent: AgentId): ProjectSourceKind {
     case "codex":
     case "copilot-cli":
     case "kiro":
+    case "aside": // RIG fork: the launcher passes --agent aside; the project is the process cwd
       return "arg:--agent+cwd";
     case "vscode":
       return "arg:workspaceFolder";

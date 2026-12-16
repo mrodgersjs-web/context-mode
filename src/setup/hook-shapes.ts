@@ -73,4 +73,5 @@ export const HOOK_SHAPES: Readonly<Record<AgentId, ((row: AdapterRow, cmd: strin
   pi: null,
   opencode: null,
   omp: null, // ADR-0026: in-process like pi
+  aside: (row, cmd) => nestedShape(row, cmd, seconds(row), true), // RIG fork: D5 fixture file shape; the Aside app never runs it
 };

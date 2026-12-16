@@ -138,6 +138,7 @@ function zcodeShape(row: AdapterRow): JsonObject {
 const HOOK_SHAPES: Readonly<Record<AgentId, ((row: AdapterRow) => JsonObject) | null>> = {
   "claude-code": (row) => withFailure(row, nestedShape(row, seconds(row), true)),
   codex: (row) => nestedShape(row, seconds(row), true),
+  aside: (row) => nestedShape(row, seconds(row), true), // RIG fork
   gemini: (row) => nestedShape(row, row.hookTimeoutMs, false),
   qwen: (row) => nestedShape(row, seconds(row), true),
   "copilot-cli": (row) => flatShape(row, "timeoutSec"),
